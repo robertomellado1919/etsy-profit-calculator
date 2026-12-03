@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Etsy Fee &amp; Profit Calculator (Printify)</title>
+<meta name="description" content="Etsy Fee &amp; Profit Calculator (Printify): see what you keep from each Etsy sale after listing, transaction and payment processing fees and Printify costs. Free, runs in your browser." />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Etsy Fee &amp; Profit Calculator (Printify)" />
+<meta property="og:description" content="See what you keep from each Etsy sale of a Printify product after every fee. Free, runs in your browser, nothing is uploaded." />
+<style>
+  :root { --fondo:#f7f2ea; --panel:#fbf8f3; --tinta:#2f2e2b; --suave:#6b6a64; --linea:#e2d9ca; --ok:#4f7a54; --aviso:#b07a1e; --error:#a8433a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--tinta); font: 16px/1.55 "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 36px 20px 60px; }
+  h1 { font: 34px/1.2 Georgia, serif; margin: 0 0 6px; }
+  .bajada { color: var(--suave); margin: 0 0 26px; }
+  .rejilla { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  @media (max-width: 720px) { .rejilla { grid-template-columns: 1fr; } }
+  fieldset { border: 1px solid var(--linea); background: var(--panel); padding: 14px 18px 18px; margin: 0 0 18px; }
+  legend { font-weight: 600; padding: 0 6px; }
+  label { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; font-size: 15px; }
+  input[type=number] { width: 110px; padding: 7px 9px; font: inherit; border: 1px solid var(--linea); background: #fff; text-align: right; }
+  input[type=checkbox] { width: 18px; height: 18px; }
+  .ayuda { display: block; font-size: 13px; color: var(--suave); margin-top: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  td { padding: 7px 0; border-bottom: 1px solid var(--linea); }
+  td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.total td { font-weight: 700; font-size: 18px; border-bottom: none; padding-top: 14px; }
+  .resultado { position: sticky; top: 16px; background: var(--panel); border: 1px solid var(--linea); padding: 18px 20px; }
+  .grande { font: 44px/1.1 Georgia, serif; margin: 4px 0; }
+  .grande.malo { color: var(--error); }
+  .nota { font-size: 14px; color: var(--suave); margin-top: 14px; }
+  .nota b { color: var(--tinta); }
+  .caja { margin-top: 40px; background: var(--panel); border: 1px solid var(--linea); padding: 20px 22px; }
+  .caja h2 { font: 24px/1.2 Georgia, serif; margin: 0 0 10px; }
+  .caja p { margin: 0 0 10px; }
+  .boton { display: inline-block; margin-top: 10px; padding: 13px 22px; background: var(--ok); color: #fff; font-weight: 700; text-decoration: none; border-radius: 4px; }
+  .boton:hover, .boton:focus { background: #3f6244; }
+  footer { margin-top: 36px; font-size: 13px; color: var(--suave); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Etsy Fee &amp; Profit Calculator (Printify)</h1>
+  <p class="bajada">What you actually keep from each sale, after Etsy and Printify take their share. Change any number; everything updates as you type.</p>
+
+  <div class="rejilla">
+    <div>
+      <fieldset>
+        <legend>What the buyer pays</legend>
+        <label>Item price (US$) <input type="number" id="precio" value="27.99" step="0.01" min="0" /></label>
+        <label>Shipping you charge (US$) <input type="number" id="envioCobrado" value="4.99" step="0.01" min="0" /></label>
+      </fieldset>
+      <fieldset>
+        <legend>What Printify charges you</legend>
+        <label>Product cost (US$) <input type="number" id="costo" value="11.50" step="0.01" min="0" /></label>
+        <label>Shipping cost (US$) <input type="number" id="envioCosto" value="3.99" step="0.01" min="0" /></label>
+        <span class="ayuda">Both appear in Printify when you create the product.</span>
+      </fieldset>
+      <fieldset>
+        <legend>Etsy fees</legend>
+        <label>Listing fee (US$) <input type="number" id="publicacion" value="0.20" step="0.01" min="0" /></label>
+        <label>Transaction fee (%) <input type="number" id="transaccion" value="6.5" step="0.1" min="0" /></label>
+        <label>Payment processing (%) <input type="number" id="procesoPct" value="3" step="0.1" min="0" /></label>
+        <label>Payment processing, fixed (US$) <input type="number" id="procesoFijo" value="0.25" step="0.01" min="0" /></label>
+        <span class="ayuda">Processing varies by country; Etsy shows yours in Shop Manager → Finances.</span>
+        <label>Currency conversion (2.5%) <input type="checkbox" id="conversion" /></label>
+        <span class="ayuda">Only if your listing currency differs from your payout currency.</span>
+        <label>Sale came from Offsite Ads <input type="checkbox" id="anuncios" /></label>
+        <label>Offsite Ads rate (%) <input type="number" id="anunciosPct" value="15" step="1" min="0" /></label>
+      </fieldset>
+    </div>
+
+    <div>
+      <section class="resultado" aria-live="polite">
+        <div>You keep per sale</div>
+        <div class="grande" id="ganancia">—</div>
+        <div id="margen" class="ayuda"></div>
+        <table id="detalle"></table>
+        <p class="nota" id="equilibrio"></p>
+      </section>
+    </div>
+  </div>
+
+  <section class="caja">
+    <h2>How Etsy fees work</h2>
+    <p>Etsy charges a <b>listing fee</b> of US$0.20 each time you publish or renew a listing. When something sells, it takes a <b>transaction fee</b> of 6.5% of the item price plus the shipping you charge. On top of that, <b>payment processing</b> takes a percentage plus a fixed amount per order; in the US it is 3% + US$0.25, and it varies by country.</p>
+    <p>Printify then bills you the product cost and shipping, so what you keep is the buyer's payment minus all of those. Change the numbers above to match your own statement.</p>
+  </section>
+
+  <section class="caja">
+    <h2>Need the rest of your Etsy toolkit?</h2>
+    <p>Ten more browser tools for Etsy sellers: coupon calculator, listing checker, tag gap analyzer and more. One payment, no subscription.</p>
+    <a class="boton" href="https://tooler.gumroad.com/l/etsy-seller-toolkit">Get the Etsy Seller Toolkit — 10 tools, $9</a>
+  </section>
+
+  <footer>Made by Tooler. Fees reflect Etsy's standard rates for a US-dollar shop: US$0.20 listing, 6.5% transaction on item plus shipping, payment processing that varies by country, and optional Offsite Ads. Etsy changes its fees from time to time; check your own statement for the exact numbers.</footer>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const num = (id) => Math.max(0, Number($(id).value) || 0);
+  const usd = (n) => (n < 0 ? "−" : "") + "US$" + Math.abs(n).toFixed(2);
+
+  function calcular(precio) {
+    const envioCobrado = num("envioCobrado");
+    const venta = precio + envioCobrado;
+    const filas = [
+      ["Listing fee", num("publicacion")],
+      [`Transaction fee (${num("transaccion")}%)`, (venta * num("transaccion")) / 100],
+      [`Payment processing (${num("procesoPct")}% + ${usd(num("procesoFijo"))})`, (venta * num("procesoPct")) / 100 + num("procesoFijo")],
+    ];
+    if ($("conversion").checked) filas.push(["Currency conversion (2.5%)", venta * 0.025]);
+    if ($("anuncios").checked) filas.push([`Offsite Ads (${num("anunciosPct")}%)`, Math.min((venta * num("anunciosPct")) / 100, 100)]);
+    filas.push(["Printify: product", num("costo")], ["Printify: shipping", num("envioCosto")]);
+    const costos = filas.reduce((total, [, monto]) => total + monto, 0);
+    return { venta, filas, ganancia: venta - costos };
+  }
+
+  function actualizar() {
+    const precio = num("precio");
+    const { venta, filas, ganancia } = calcular(precio);
+
+    $("ganancia").textContent = usd(ganancia);
+    $("ganancia").classList.toggle("malo", ganancia < 0);
+    $("margen").textContent = venta > 0 ? `${((ganancia / venta) * 100).toFixed(1)}% of what the buyer pays` : "";
+
+    const tabla = [["Buyer pays", venta], ...filas.map(([nombre, monto]) => [nombre, -monto])];
+    $("detalle").replaceChildren(
+      ...tabla.map(([nombre, monto]) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = "<td></td><td></td>";
+        tr.children[0].textContent = nombre;
+        tr.children[1].textContent = usd(monto);
+        return tr;
+      }),
+      (() => {
+        const tr = document.createElement("tr");
+        tr.className = "total";
+        tr.innerHTML = "<td>You keep</td><td></td>";
+        tr.children[1].textContent = usd(ganancia);
+        return tr;
+      })(),
+    );
+
+    // Precio mínimo para no perder: se busca en pasos de un centavo.
+    let equilibrio = 0;
+    while (equilibrio < 1000 && calcular(equilibrio).ganancia < 0) equilibrio += 0.01;
+    let paraDiez = equilibrio;
+    while (paraDiez < 1000 && calcular(paraDiez).ganancia < 10) paraDiez += 0.01;
+    $("equilibrio").innerHTML = "";
+    const b1 = document.createElement("b");
+    b1.textContent = usd(equilibrio);
+    const b2 = document.createElement("b");
+    b2.textContent = usd(paraDiez);
+    $("equilibrio").append("Break-even item price: ", b1, ". To keep US$10 per sale: ", b2, ".");
+  }
+
+  document.querySelectorAll("input").forEach((input) => input.addEventListener("input", actualizar));
+  actualizar();
+</script>
+</body>
+</html>
