@@ -38,7 +38,77 @@
   .boton { display: inline-block; margin-top: 10px; padding: 13px 22px; background: var(--ok); color: #fff; font-weight: 700; text-decoration: none; border-radius: 4px; }
   .boton:hover, .boton:focus { background: #3f6244; }
   footer { margin-top: 36px; font-size: 13px; color: var(--suave); }
+  .faq details { border-top: 1px solid var(--linea); padding: 10px 0; }
+  .faq details:last-of-type { border-bottom: 1px solid var(--linea); }
+  .faq summary { cursor: pointer; font-weight: 600; }
+  .faq details p { margin: 8px 0 0; }
+  .otras ul { margin: 0; padding-left: 20px; }
+  .otras li { margin: 6px 0; }
 </style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "How much does Etsy charge per sale?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "With the defaults here: a US$0.20 listing fee, a 6.5% transaction fee on the item price plus the shipping you charge, and payment processing of 3% + US$0.25 in the US. Processing varies by country, so check Shop Manager → Finances and edit the numbers to match."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Does this include the listing fee?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes. The US$0.20 listing fee is one line in the breakdown, and you can change it if your own statement differs."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Does it include Printify costs?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes. Enter the product cost and the shipping cost Printify shows when you create the product, and both are subtracted from what the buyer pays."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "What are Offsite Ads and currency conversion?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Offsite Ads is an optional fee on sales that came from Etsy's ads; tick the box and set your rate (15% is the default here, capped at US$100 per order). Currency conversion (2.5%) applies only when your listing currency differs from your payout currency."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "What is the break-even price?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "It is the lowest item price at which you keep at least US$0.00 after every fee and cost you entered. The calculator also shows the price needed to keep US$10 per sale."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Is my data saved anywhere?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "No. Everything runs in your browser; nothing is sent or stored."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Are these the current Etsy fees?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "They are Etsy's standard rates for a US-dollar shop. Etsy changes its fees from time to time, so every rate is editable; confirm yours on your own statement."
+   }
+  }
+ ]
+}
+</script>
 </head>
 <body>
 <main>
@@ -87,6 +157,26 @@
     <h2>How Etsy fees work</h2>
     <p>Etsy charges a <b>listing fee</b> of US$0.20 each time you publish or renew a listing. When something sells, it takes a <b>transaction fee</b> of 6.5% of the item price plus the shipping you charge. On top of that, <b>payment processing</b> takes a percentage plus a fixed amount per order; in the US it is 3% + US$0.25, and it varies by country.</p>
     <p>Printify then bills you the product cost and shipping, so what you keep is the buyer's payment minus all of those. Change the numbers above to match your own statement.</p>
+  </section>
+
+  <section class="caja otras">
+    <h2>More free Etsy tools</h2>
+    <ul>
+      <li><a href="https://robertomellado1919.github.io/etsy-listing-checker/">Etsy Listing Checker</a>: check a title, tags and description against Etsy&#x27;s limits.</li>
+      <li><a href="https://robertomellado1919.github.io/etsy-coupon-calculator/">Etsy Coupon &amp; Sale Calculator</a>: find the biggest discount you can run without losing money.</li>
+      <li><a href="https://robertomellado1919.github.io/etsy-return-policy-generator/">Etsy Return Policy Generator</a>: write a return policy ready to paste into Shop Policies.</li>
+    </ul>
+  </section>
+
+  <section class="caja faq">
+    <h2>FAQ</h2>
+    <details><summary>How much does Etsy charge per sale?</summary><p>With the defaults here: a US$0.20 listing fee, a 6.5% transaction fee on the item price plus the shipping you charge, and payment processing of 3% + US$0.25 in the US. Processing varies by country, so check Shop Manager → Finances and edit the numbers to match.</p></details>
+    <details><summary>Does this include the listing fee?</summary><p>Yes. The US$0.20 listing fee is one line in the breakdown, and you can change it if your own statement differs.</p></details>
+    <details><summary>Does it include Printify costs?</summary><p>Yes. Enter the product cost and the shipping cost Printify shows when you create the product, and both are subtracted from what the buyer pays.</p></details>
+    <details><summary>What are Offsite Ads and currency conversion?</summary><p>Offsite Ads is an optional fee on sales that came from Etsy&#x27;s ads; tick the box and set your rate (15% is the default here, capped at US$100 per order). Currency conversion (2.5%) applies only when your listing currency differs from your payout currency.</p></details>
+    <details><summary>What is the break-even price?</summary><p>It is the lowest item price at which you keep at least US$0.00 after every fee and cost you entered. The calculator also shows the price needed to keep US$10 per sale.</p></details>
+    <details><summary>Is my data saved anywhere?</summary><p>No. Everything runs in your browser; nothing is sent or stored.</p></details>
+    <details><summary>Are these the current Etsy fees?</summary><p>They are Etsy&#x27;s standard rates for a US-dollar shop. Etsy changes its fees from time to time, so every rate is editable; confirm yours on your own statement.</p></details>
   </section>
 
   <section class="caja">
