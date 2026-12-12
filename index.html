@@ -44,6 +44,7 @@
   .faq details p { margin: 8px 0 0; }
   .otras ul { margin: 0; padding-left: 20px; }
   .otras li { margin: 6px 0; }
+  .moneda { margin: 0 0 18px; } .moneda label { display: block; margin: 0; font-weight: 600; } .moneda select { margin-left: 8px; }
 </style>
 <script type="application/ld+json">
 {
@@ -115,25 +116,27 @@
   <h1>Etsy Fee &amp; Profit Calculator (Printify)</h1>
   <p class="bajada">What you actually keep from each sale, after Etsy and Printify take their share. Change any number; everything updates as you type.</p>
 
+  <div class="moneda"><label for="moneda">Currency <select id="moneda"><option value="USD">US$ (USD)</option><option value="GBP">£ (GBP)</option><option value="EUR">€ (EUR)</option><option value="CAD">CA$ (CAD)</option><option value="AUD">AU$ (AUD)</option></select></label><span class="ayuda">Pick your shop currency. Fees stay editable, so you can match Etsy's rates for your country.</span></div>
+
   <div class="rejilla">
     <div>
       <fieldset>
         <legend>What the buyer pays</legend>
-        <label>Item price (US$) <input type="number" id="precio" value="27.99" step="0.01" min="0" /></label>
-        <label>Shipping you charge (US$) <input type="number" id="envioCobrado" value="4.99" step="0.01" min="0" /></label>
+        <label data-t="Item price ({m})">Item price (US$) <input type="number" id="precio" value="27.99" step="0.01" min="0" /></label>
+        <label data-t="Shipping you charge ({m})">Shipping you charge (US$) <input type="number" id="envioCobrado" value="4.99" step="0.01" min="0" /></label>
       </fieldset>
       <fieldset>
         <legend>What Printify charges you</legend>
-        <label>Product cost (US$) <input type="number" id="costo" value="11.50" step="0.01" min="0" /></label>
-        <label>Shipping cost (US$) <input type="number" id="envioCosto" value="3.99" step="0.01" min="0" /></label>
+        <label data-t="Product cost ({m})">Product cost (US$) <input type="number" id="costo" value="11.50" step="0.01" min="0" /></label>
+        <label data-t="Shipping cost ({m})">Shipping cost (US$) <input type="number" id="envioCosto" value="3.99" step="0.01" min="0" /></label>
         <span class="ayuda">Both appear in Printify when you create the product.</span>
       </fieldset>
       <fieldset>
         <legend>Etsy fees</legend>
-        <label>Listing fee (US$) <input type="number" id="publicacion" value="0.20" step="0.01" min="0" /></label>
+        <label data-t="Listing fee ({m})">Listing fee (US$) <input type="number" id="publicacion" value="0.20" step="0.01" min="0" /></label>
         <label>Transaction fee (%) <input type="number" id="transaccion" value="6.5" step="0.1" min="0" /></label>
         <label>Payment processing (%) <input type="number" id="procesoPct" value="3" step="0.1" min="0" /></label>
-        <label>Payment processing, fixed (US$) <input type="number" id="procesoFijo" value="0.25" step="0.01" min="0" /></label>
+        <label data-t="Payment processing, fixed ({m})">Payment processing, fixed (US$) <input type="number" id="procesoFijo" value="0.25" step="0.01" min="0" /></label>
         <span class="ayuda">Processing varies by country; Etsy shows yours in Shop Manager → Finances.</span>
         <label>Currency conversion (2.5%) <input type="checkbox" id="conversion" /></label>
         <span class="ayuda">Only if your listing currency differs from your payout currency.</span>
@@ -201,7 +204,26 @@
 <script>
   const $ = (id) => document.getElementById(id);
   const num = (id) => Math.max(0, Number($(id).value) || 0);
-  const usd = (n) => (n < 0 ? "−" : "") + "US$" + Math.abs(n).toFixed(2);
+  const MONEDAS = { USD: "US$", GBP: "£", EUR: "€", CAD: "CA$", AUD: "AU$" };
+  const CLAVE_MONEDA = "tooler.currency.v1";
+  let moneda = "USD";
+  try { const g = localStorage.getItem(CLAVE_MONEDA); if (g && Object.prototype.hasOwnProperty.call(MONEDAS, g)) moneda = g; } catch (e) {}
+  const simb = () => MONEDAS[moneda];
+  function etiquetasMoneda() {
+    $("moneda").value = moneda;
+    document.querySelectorAll("[data-t]").forEach((e) => {
+      const s = e.dataset.t.replace("{m}", simb());
+      if (e.tagName === "OPTION") e.textContent = s; else if (e.firstChild) e.firstChild.nodeValue = s + " ";
+    });
+  }
+  $("moneda").addEventListener("change", () => {
+    const v = $("moneda").value;
+    if (!Object.prototype.hasOwnProperty.call(MONEDAS, v)) return;
+    moneda = v;
+    try { localStorage.setItem(CLAVE_MONEDA, v); } catch (e) {}
+    etiquetasMoneda(); actualizar(); if (typeof dibujarLista === "function") dibujarLista();
+  });
+  const usd = (n) => (n < 0 ? "−" : "") + simb() + Math.abs(n).toFixed(2);
 
   function calcular(precio) {
     const envioCobrado = num("envioCobrado");
@@ -254,10 +276,11 @@
     b1.textContent = usd(equilibrio);
     const b2 = document.createElement("b");
     b2.textContent = usd(paraDiez);
-    $("equilibrio").append("Break-even item price: ", b1, ". To keep US$10 per sale: ", b2, ".");
+    $("equilibrio").append("Break-even item price: ", b1, ". To keep " + simb() + "10 per sale: ", b2, ".");
   }
 
   document.querySelectorAll("input").forEach((input) => input.addEventListener("input", actualizar));
+  etiquetasMoneda();
   actualizar();
 </script>
 </body>
