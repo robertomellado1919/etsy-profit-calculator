@@ -116,7 +116,7 @@
 <body>
 <main>
   <h1>Etsy Fee &amp; Profit Calculator (Printify)</h1>
-  <p class="bajada">What you actually keep from each sale, after Etsy and Printify take their share. Change any number; everything updates as you type.</p>
+  <p class="bajada">What you actually keep from each sale, after Etsy and your costs take their share. Built for handmade or print-on-demand shops. Change any number; everything updates as you type.</p>
 
   <div class="moneda"><label for="moneda">Currency <select id="moneda"><option value="USD">US$ (USD)</option><option value="GBP">£ (GBP)</option><option value="EUR">€ (EUR)</option><option value="CAD">CA$ (CAD)</option><option value="AUD">AU$ (AUD)</option></select></label><span class="ayuda">Pick your shop currency. Fees stay editable, so you can match Etsy's rates for your country.</span></div>
 
@@ -128,10 +128,13 @@
         <label data-t="Shipping you charge ({m})">Shipping you charge (US$) <input type="number" id="envioCobrado" value="4.99" step="0.01" min="0" /></label>
       </fieldset>
       <fieldset>
-        <legend>What Printify charges you</legend>
-        <label data-t="Product cost ({m})">Product cost (US$) <input type="number" id="costo" value="11.50" step="0.01" min="0" /></label>
-        <label data-t="Shipping cost ({m})">Shipping cost (US$) <input type="number" id="envioCosto" value="3.99" step="0.01" min="0" /></label>
-        <span class="ayuda">Both appear in Printify when you create the product.</span>
+        <legend>What the product costs you</legend>
+        <label data-t="Materials ({m})">Materials (US$) <input type="number" id="materiales" value="0" step="0.01" min="0" /></label>
+        <label data-t="Packaging ({m})">Packaging (US$) <input type="number" id="embalaje" value="0" step="0.01" min="0" /></label>
+        <label data-t="Print provider (Printify, Printful…) ({m})">Print provider (Printify, Printful…) (US$) <input type="number" id="costo" value="11.50" step="0.01" min="0" /></label>
+        <label data-t="Other costs ({m})">Other costs (US$) <input type="number" id="otros" value="0" step="0.01" min="0" /></label>
+        <label data-t="Provider shipping cost ({m})">Provider shipping cost (US$) <input type="number" id="envioCosto" value="3.99" step="0.01" min="0" /></label>
+        <span class="ayuda">The four costs add up to the product cost. Handmade: fill Materials and Packaging and leave the print provider at 0. Print-on-demand: your provider shows its price when you create the product.</span>
       </fieldset>
       <fieldset>
         <legend>Etsy fees</legend>
@@ -153,6 +156,7 @@
         <div class="grande" id="ganancia">—</div>
         <div id="margen" class="ayuda"></div>
         <table id="detalle"></table>
+        <p class="nota" id="notaFees"></p>
         <p class="nota" id="equilibrio"></p>
       </section>
       <div class="puente" style="margin-top:14px;padding:14px 18px;border:1px solid var(--linea);background:var(--panel)">
@@ -233,30 +237,49 @@
   });
   const usd = (n) => (n < 0 ? "−" : "") + simb() + Math.abs(n).toFixed(2);
 
+  const c2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
+  // Cada comisión se redondea al centavo (como la cobra Etsy) y el total es la suma exacta de las líneas.
   function calcular(precio) {
     const envioCobrado = num("envioCobrado");
     const venta = precio + envioCobrado;
-    const filas = [
-      ["Listing fee", num("publicacion")],
-      [`Transaction fee (${num("transaccion")}%)`, (venta * num("transaccion")) / 100],
-      [`Payment processing (${num("procesoPct")}% + ${usd(num("procesoFijo"))})`, (venta * num("procesoPct")) / 100 + num("procesoFijo")],
-    ];
-    if ($("conversion").checked) filas.push(["Currency conversion (2.5%)", venta * 0.025]);
-    if ($("anuncios").checked) filas.push([`Offsite Ads (${num("anunciosPct")}%)`, Math.min((venta * num("anunciosPct")) / 100, 100)]);
-    filas.push(["Printify: product", num("costo")], ["Printify: shipping", num("envioCosto")]);
-    const costos = filas.reduce((total, [, monto]) => total + monto, 0);
-    return { venta, filas, ganancia: venta - costos };
+    const base = usd(venta);
+    const filas = [];
+    const fee = (nombre, monto, cuenta) => filas.push([nombre, c2(monto), cuenta]);
+    fee("Listing fee", num("publicacion"), "Listing fee");
+    fee("Transaction fee", (venta * num("transaccion")) / 100, `Transaction fee: ${num("transaccion")}% × ${base} =`);
+    fee("Payment processing", (venta * num("procesoPct")) / 100 + num("procesoFijo"), `Payment processing: ${num("procesoPct")}% × ${base} + ${usd(num("procesoFijo"))} =`);
+    if ($("conversion").checked) fee("Currency conversion", venta * 0.025, `Currency conversion: 2.5% × ${base} =`);
+    if ($("anuncios").checked) {
+      const ads = Math.min((venta * num("anunciosPct")) / 100, 100);
+      fee("Offsite Ads", ads, `Offsite Ads: ${num("anunciosPct")}% × ${base}${(venta * num("anunciosPct")) / 100 > 100 ? ", capped at " + usd(100) : ""} =`);
+    }
+    const comisiones = c2(filas.reduce((t, f) => t + f[1], 0));
+    const partes = { materiales: c2(num("materiales")), embalaje: c2(num("embalaje")), proveedor: c2(num("costo")), otros: c2(num("otros")) };
+    const costoTotal = c2(partes.materiales + partes.embalaje + partes.proveedor + partes.otros);
+    const envioCosto = c2(num("envioCosto"));
+    const ganancia = c2(venta - comisiones - costoTotal - envioCosto);
+    return { venta, filas, comisiones, partes, costoTotal, envioCosto, ganancia };
   }
 
   function actualizar() {
     const precio = num("precio");
-    const { venta, filas, ganancia } = calcular(precio);
+    const { venta, filas, comisiones, partes, costoTotal, envioCosto, ganancia } = calcular(precio);
 
     $("ganancia").textContent = usd(ganancia);
     $("ganancia").classList.toggle("malo", ganancia < 0);
     $("margen").textContent = venta > 0 ? `${((ganancia / venta) * 100).toFixed(1)}% of what the buyer pays` : "";
 
-    const tabla = [["Buyer pays", venta], ...filas.map(([nombre, monto]) => [nombre, -monto])];
+    const tabla = [
+      ["Buyer pays", venta],
+      ...filas.map((f) => [f[2], -f[1]]),
+      ["Total Etsy fees", -comisiones],
+      ["Materials", -partes.materiales],
+      ["Packaging", -partes.embalaje],
+      ["Print provider (product)", -partes.proveedor],
+      ["Other costs", -partes.otros],
+      ["Product cost, total", -costoTotal],
+      ["Print provider shipping", -envioCosto],
+    ];
     $("detalle").replaceChildren(
       ...tabla.map(([nombre, monto]) => {
         const tr = document.createElement("tr");
@@ -273,12 +296,13 @@
         return tr;
       })(),
     );
+    $("notaFees").textContent = "Compare with Shop Manager → Finances → Payment account.";
 
     // Precio mínimo para no perder: se busca en pasos de un centavo.
     let equilibrio = 0;
-    while (equilibrio < 1000 && calcular(equilibrio).ganancia < 0) equilibrio += 0.01;
+    while (equilibrio < 1000 && calcular(equilibrio).ganancia < 0) equilibrio = c2(equilibrio + 0.01);
     let paraDiez = equilibrio;
-    while (paraDiez < 1000 && calcular(paraDiez).ganancia < 10) paraDiez += 0.01;
+    while (paraDiez < 1000 && calcular(paraDiez).ganancia < 10) paraDiez = c2(paraDiez + 0.01);
     $("equilibrio").innerHTML = "";
     const b1 = document.createElement("b");
     b1.textContent = usd(equilibrio);
