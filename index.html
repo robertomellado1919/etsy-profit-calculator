@@ -47,6 +47,7 @@
   .otras ul { margin: 0; padding-left: 20px; }
   .otras li { margin: 6px 0; }
   .moneda { margin: 0 0 18px; } .moneda label { display: block; margin: 0; font-weight: 600; } .moneda select { margin-left: 8px; }
+  .paises { font-size: 13px; margin: 8px 0; } .paises th { text-align: left; padding: 4px 6px; border-bottom: 2px solid var(--linea); } .paises td { padding: 4px 6px; text-align: left; } details.tarifas { margin-top: 14px; font-size: 14px; } details.tarifas summary { cursor: pointer; font-weight: 600; }
 </style>
 <script type="application/ld+json">
 {
@@ -120,6 +121,8 @@
 
   <div class="moneda"><label for="moneda">Currency <select id="moneda"><option value="USD">US$ (USD)</option><option value="GBP">£ (GBP)</option><option value="EUR">€ (EUR)</option><option value="CAD">CA$ (CAD)</option><option value="AUD">AU$ (AUD)</option></select></label><span class="ayuda">Pick your shop currency. Fees stay editable, so you can match Etsy's rates for your country.</span></div>
 
+  <div class="moneda"><label for="pais">Shop country <select id="pais"><option value="US">United States</option><option value="UK">United Kingdom</option><option value="CA">Canada</option><option value="AU">Australia</option><option value="FR">France</option><option value="IT">Italy</option><option value="ES">Spain</option><option value="EU">Other EU</option><option value="OT">Other</option></select></label><span class="ayuda">Fills Etsy's payment processing and regulatory fees for your country (Etsy rates read December 2026). Every number stays editable.</span></div>
+
   <div class="rejilla">
     <div>
       <fieldset>
@@ -143,6 +146,10 @@
         <label>Payment processing (%) <input type="number" id="procesoPct" value="3" step="0.1" min="0" /></label>
         <label data-t="Payment processing, fixed ({m})">Payment processing, fixed (US$) <input type="number" id="procesoFijo" value="0.25" step="0.01" min="0" /></label>
         <span class="ayuda">Processing varies by country; Etsy shows yours in Shop Manager → Finances.</span>
+        <label>Regulatory operating fee (%) <input type="number" id="regulatoria" value="0" step="0.01" min="0" /></label>
+        <span class="ayuda">Charged by Etsy in some countries on item price plus shipping; filled when you pick your shop country.</span>
+        <label>VAT on Etsy fees (%) <input type="number" id="ivaFees" value="0" step="0.1" min="0" /></label>
+        <span class="ayuda">Etsy adds local VAT/GST to seller fees where it applies to your shop. Enter your rate; 0 if you are VAT-registered or not charged.</span>
         <label>Currency conversion (2.5%) <input type="checkbox" id="conversion" /></label>
         <span class="ayuda">Only if your listing currency differs from your payout currency.</span>
         <label>Sale came from Offsite Ads <input type="checkbox" id="anuncios" /></label>
@@ -180,8 +187,10 @@
       <li>Transaction fee: 6.5% of the item price plus shipping and gift wrap.</li>
       <li>Payment processing in the US: 3% + US$0.25 per order (varies by country).</li>
       <li>Offsite Ads: 15% (12% for shops over US$10,000 a year), capped at US$100 per order.</li>
+      <li>Payment processing and the Regulatory operating fee depend on your shop country; the table below lists the ones used by the calculator.</li>
       <li>Fees change. Source: <a href="https://www.etsy.com/legal/fees" rel="noopener">Etsy Fees &amp; Payments Policy</a>.</li>
     </ul>
+    <h3 style="font:18px Georgia,serif;margin:14px 0 4px">Etsy fees by country (as of December 2026)</h3><table class="paises"><thead><tr><th>Shop country</th><th>Payment processing</th><th>Regulatory operating fee</th></tr></thead><tbody><tr><td>United States</td><td>3% + US$0.25</td><td>none</td></tr><tr><td>United Kingdom</td><td>4% + £0.20</td><td>0.48%</td></tr><tr><td>Canada</td><td>3% + CA$0.25</td><td>0.50%</td></tr><tr><td>Australia</td><td>3% + AU$0.25</td><td>none</td></tr><tr><td>France</td><td>4% + €0.30</td><td>1.14%</td></tr><tr><td>Italy</td><td>4% + €0.30</td><td>0.80%</td></tr><tr><td>Spain</td><td>4% + €0.30</td><td>0.88%</td></tr><tr><td>Other EU</td><td>4% + €0.30</td><td>none</td></tr></tbody></table><p class="ayuda">Payment processing is Etsy's rate for domestic orders (Canada and Australia charge 4% + 0.25 on international orders). Etsy publishes the Regulatory operating fee for the countries listed (also Hungary 1.97%, India, T&uuml;rkiye and Vietnam); Other EU countries have none in this table. The regulatory fee is charged on item price plus shipping. VAT/GST on Etsy fees is added where it applies to your shop; enter your rate in the VAT field (0 if you are VAT-registered). Listing and transaction fees (US$0.20 and 6.5%) are the same in every country; Etsy publishes fixed fees in USD and converts them. Sources: <a href="https://www.etsy.com/legal/etsy-payments" rel="noopener">Etsy Payments Policy</a>, <a href="https://help.etsy.com/hc/en-us/articles/1500011073202-What-is-a-Regulatory-Operating-Fee" rel="noopener">Regulatory Operating Fee</a>, <a href="https://help.etsy.com/hc/en-us/articles/360040584433-How-VAT-Is-Collected-on-Seller-Fees" rel="noopener">VAT on seller fees</a>, <a href="https://www.etsy.com/legal/fees" rel="noopener">Fees &amp; Payments Policy</a>.</p>
   </section>
 
   <section class="caja otras">
@@ -233,7 +242,32 @@
     if (!Object.prototype.hasOwnProperty.call(MONEDAS, v)) return;
     moneda = v;
     try { localStorage.setItem(CLAVE_MONEDA, v); } catch (e) {}
+    proponerPais(v);
     etiquetasMoneda(); actualizar(); if (typeof dibujarLista === "function") dibujarLista();
+  });
+  const PAISES = { US: { pct: 3, fijo: 0.25, reg: 0 }, UK: { pct: 4, fijo: 0.20, reg: 0.48 }, CA: { pct: 3, fijo: 0.25, reg: 0.5 }, AU: { pct: 3, fijo: 0.25, reg: 0 }, FR: { pct: 4, fijo: 0.30, reg: 1.14 }, IT: { pct: 4, fijo: 0.30, reg: 0.8 }, ES: { pct: 4, fijo: 0.30, reg: 0.88 }, EU: { pct: 4, fijo: 0.30, reg: 0 } };
+  const PAIS_DE_MONEDA = { USD: "US", GBP: "UK", EUR: "EU", CAD: "CA", AUD: "AU" };
+  const CLAVE_PAIS = "tooler.country.v1";
+  let pais = PAIS_DE_MONEDA[moneda];
+  try { const g = localStorage.getItem(CLAVE_PAIS); if (g && (g === "OT" || Object.prototype.hasOwnProperty.call(PAISES, g))) pais = g; } catch (e) {}
+  function aplicarPais() {
+    $("pais").value = pais;
+    const p = PAISES[pais];
+    $("regulatoria").value = p ? String(p.reg) : "0";
+    if (p) { $("procesoPct").value = String(p.pct); $("procesoFijo").value = p.fijo.toFixed(2); $("ivaFees").value = "0"; }
+  }
+  function proponerPais(cod) {
+    if (cod === "EUR" && ["FR", "IT", "ES", "EU"].includes(pais)) return;
+    pais = PAIS_DE_MONEDA[cod];
+    try { localStorage.setItem(CLAVE_PAIS, pais); } catch (e) {}
+    aplicarPais();
+  }
+  $("pais").addEventListener("change", () => {
+    const v = $("pais").value;
+    if (v !== "OT" && !Object.prototype.hasOwnProperty.call(PAISES, v)) return;
+    pais = v;
+    try { localStorage.setItem(CLAVE_PAIS, v); } catch (e) {}
+    aplicarPais(); actualizar(); if (typeof dibujarLista === "function") dibujarLista();
   });
   const usd = (n) => (n < 0 ? "−" : "") + simb() + Math.abs(n).toFixed(2);
 
@@ -248,17 +282,20 @@
     fee("Listing fee", num("publicacion"), "Listing fee");
     fee("Transaction fee", (venta * num("transaccion")) / 100, `Transaction fee: ${num("transaccion")}% × ${base} =`);
     fee("Payment processing", (venta * num("procesoPct")) / 100 + num("procesoFijo"), `Payment processing: ${num("procesoPct")}% × ${base} + ${usd(num("procesoFijo"))} =`);
+    if (num("regulatoria") > 0) fee("Regulatory operating fee", (venta * num("regulatoria")) / 100, `Regulatory operating fee: ${num("regulatoria")}% × ${base} =`);
     if ($("conversion").checked) fee("Currency conversion", venta * 0.025, `Currency conversion: 2.5% × ${base} =`);
     if ($("anuncios").checked) {
       const ads = Math.min((venta * num("anunciosPct")) / 100, 100);
       fee("Offsite Ads", ads, `Offsite Ads: ${num("anunciosPct")}% × ${base}${(venta * num("anunciosPct")) / 100 > 100 ? ", capped at " + usd(100) : ""} =`);
     }
+    if (num("ivaFees") > 0) { const sub = c2(filas.reduce((t, f) => t + f[1], 0)); fee("VAT on Etsy fees", (sub * num("ivaFees")) / 100, `VAT on Etsy fees: ${num("ivaFees")}% × ${usd(sub)} =`); }
     const comisiones = c2(filas.reduce((t, f) => t + f[1], 0));
     const partes = { materiales: c2(num("materiales")), embalaje: c2(num("embalaje")), proveedor: c2(num("costo")), otros: c2(num("otros")) };
     const costoTotal = c2(partes.materiales + partes.embalaje + partes.proveedor + partes.otros);
     const envioCosto = c2(num("envioCosto"));
     const ganancia = c2(venta - comisiones - costoTotal - envioCosto);
-    return { venta, filas, comisiones, partes, costoTotal, envioCosto, ganancia };
+    const regulatoria = (filas.find((f) => f[0] === "Regulatory operating fee") || [0, 0])[1];
+    return { venta, filas, comisiones, regulatoria, partes, costoTotal, envioCosto, ganancia };
   }
 
   function actualizar() {
@@ -312,6 +349,7 @@
   }
 
   document.querySelectorAll("input").forEach((input) => input.addEventListener("input", actualizar));
+  if (pais !== "US") aplicarPais(); else $("pais").value = "US";
   etiquetasMoneda();
   actualizar();
 </script>
