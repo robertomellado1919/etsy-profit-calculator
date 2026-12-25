@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Free Etsy Fee &amp; Profit Calculator — Printify &amp; Handmade</title>
+<title>Etsy Fee Calculator 2026: Fees, Profit &amp; Payout (Free)</title>
 <link rel="canonical" href="https://robertomellado1919.github.io/etsy-profit-calculator/" />
-<meta name="description" content="Etsy Fee &amp; Profit Calculator (Printify): see what you keep from each Etsy sale after listing, transaction and payment processing fees and Printify costs. Free, runs in your browser." />
+<meta name="description" content="Etsy fee calculator: see the listing, transaction and payment processing fees on any sale, what Etsy pays out, and your profit after Printify or handmade costs. Free, runs in your browser." />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Free Etsy Fee &amp; Profit Calculator — Printify &amp; Handmade" />
-<meta property="og:description" content="See what you keep from each Etsy sale of a Printify product after every fee. Free, runs in your browser, nothing is uploaded." />
+<meta property="og:title" content="Etsy Fee Calculator 2026: Fees, Profit &amp; Payout (Free)" />
+<meta property="og:description" content="Etsy fee calculator: see every Etsy fee on a sale, your payout and your profit after Printify or handmade costs. Free, runs in your browser, nothing is uploaded." />
 <meta property="og:url" content="https://robertomellado1919.github.io/etsy-profit-calculator/" />
 <style>
   :root { --fondo:#f7f2ea; --panel:#fbf8f3; --tinta:#2f2e2b; --suave:#6b6a64; --linea:#e2d9ca; --ok:#4f7a54; --aviso:#b07a1e; --error:#a8433a; }
@@ -40,6 +40,8 @@
   .boton { display: inline-block; margin-top: 10px; padding: 13px 22px; background: var(--ok); color: #fff; font-weight: 700; text-decoration: none; border-radius: 4px; }
   .boton:hover, .boton:focus { background: #3f6244; }
   footer { margin-top: 36px; font-size: 13px; color: var(--suave); }
+  .rapida { background: var(--panel); border-left: 4px solid var(--ok); padding: 12px 16px; margin: 0 0 16px; }
+  .ejemplo table td:first-child { text-align: left; }
   .faq details { border-top: 1px solid var(--linea); padding: 10px 0; }
   .faq details:last-of-type { border-bottom: 1px solid var(--linea); }
   .faq summary { cursor: pointer; font-weight: 600; }
@@ -54,6 +56,30 @@
  "@context": "https://schema.org",
  "@type": "FAQPage",
  "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "How much does Etsy take from a $100 sale?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "On a US$100 sale with free shipping, a US shop pays a US$0.20 listing fee, a US$6.50 transaction fee (6.5% × 100.00) and US$3.25 in payment processing (3% × 100.00 + 0.25). That is US$9.95 in total, so Etsy pays out US$90.05 before your product and shipping costs. Fee rates are on Etsy's fees help page: https://help.etsy.com/hc/en-us/articles/360000343608-How-Do-Etsy-Fees-Work"
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "How much does Etsy take from a $20 sale?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "On a US$20 sale with free shipping, a US shop pays a US$0.20 listing fee, a US$1.30 transaction fee (6.5% × 20.00) and US$0.85 in payment processing (3% × 20.00 + 0.25). That is US$2.35 in total, so you receive US$17.65 before product costs. The fixed US$0.20 and US$0.25 weigh more on small orders, which is why cheap items lose a bigger share. See Etsy's fees help page: https://help.etsy.com/hc/en-us/articles/360000343608-How-Do-Etsy-Fees-Work"
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Do Etsy fees include shipping?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes, in part. The 6.5% transaction fee and the payment processing percentage are both charged on the item price plus the shipping you charge the buyer. For a US$25 item with US$5 shipping, the transaction fee is 6.5% × 30.00 = US$1.95 and processing is 3% × 30.00 + 0.25 = US$1.15. The listing fee does not depend on shipping. Details are on Etsy's fees help page: https://help.etsy.com/hc/en-us/articles/360000343608-How-Do-Etsy-Fees-Work"
+   }
+  },
   {
    "@type": "Question",
    "name": "How much does Etsy charge per sale?",
@@ -116,7 +142,8 @@
 </head>
 <body>
 <main>
-  <h1>Etsy Fee &amp; Profit Calculator (Printify)</h1>
+  <h1>Etsy Fee Calculator</h1>
+  <div class="rapida"><b>Quick answer.</b> Etsy takes a US$0.20 listing fee, a 6.5% transaction fee on the item price plus shipping, and in the US a 3% + US$0.25 payment processing fee on every sale. On a US$25 order with free shipping that is about US$2.83 in fees, so you keep about US$22.17 before your own costs.</div>
   <p class="bajada">What you actually keep from each sale, after Etsy and your costs take their share. Built for handmade or print-on-demand shops. Change any number; everything updates as you type.</p>
 
   <div class="moneda"><label for="moneda">Currency <select id="moneda"><option value="USD">US$ (USD)</option><option value="GBP">£ (GBP)</option><option value="EUR">€ (EUR)</option><option value="CAD">CA$ (CAD)</option><option value="AUD">AU$ (AUD)</option></select></label><span class="ayuda">Pick your shop currency. Fees stay editable, so you can match Etsy's rates for your country.</span></div>
@@ -168,7 +195,7 @@
       </section>
       <div class="puente" style="margin-top:14px;padding:14px 18px;border:1px solid var(--linea);background:var(--panel)">
         <p style="margin:0 0 4px">Want this for every product, plus 10 more tools for your shop?</p>
-        <a class="boton" href="https://tooler.gumroad.com/l/etsy-seller-toolkit?utm_source=tooler-web&utm_medium=profit&utm_content=resultado">Get the Etsy Seller Toolkit — 12 tools, $9</a>
+        <a class="boton" href="https://tooler.gumroad.com/l/etsy-seller-toolkit?utm_source=tooler-web&utm_medium=profit&utm_content=resultado">Get the Etsy Seller Toolkit — 14 tools, $9</a>
         <p style="margin:10px 0 0;font-size:13px"><a href="https://tooler.gumroad.com/l/nktxe?utm_source=tooler-web&utm_medium=profit&utm_content=gratis">Prefer it offline? Get the Profit Calculator free</a></p>
       </div>
     </div>
@@ -203,8 +230,39 @@
     </ul>
   </section>
 
+  <section class="caja ejemplo">
+    <h2>Example: a $25 sale</h2>
+    <p>Here is a US shop selling one item for US$25 with free shipping, using the default rates above:</p>
+    <table>
+      <tr><td>Item price</td><td>US$25.00</td></tr>
+      <tr><td>Shipping charged</td><td>US$0.00</td></tr>
+      <tr><td>Listing fee</td><td>US$0.20</td></tr>
+      <tr><td>Transaction fee: 6.5% × 25.00</td><td>US$1.63</td></tr>
+      <tr><td>Payment processing: 3% × 25.00 + 0.25</td><td>US$1.00</td></tr>
+      <tr><td><b>Total fees</b></td><td><b>US$2.83</b></td></tr>
+      <tr><td><b>Payout</b></td><td><b>US$22.17</b></td></tr>
+      <tr><td>Product cost (e.g. Printify)</td><td>US$11.00</td></tr>
+      <tr><td><b>Profit</b></td><td><b>US$11.17</b></td></tr>
+      <tr><td>Margin</td><td>44.7%</td></tr>
+    </table>
+    <p>Put your own numbers in the calculator above to see your profit and margin.</p>
+  </section>
+
+  <section class="caja">
+    <h2>When each Etsy fee is charged, and how to read the result</h2>
+    <p>The <b>listing fee</b> is charged when you publish a listing, and again each time it renews, after four months or after a sale. It is a flat amount, so it is the same whether the item costs US$5 or US$500. Because it is paid before anything sells, listings that never sell cost you this fee with no income.</p>
+    <p>The <b>transaction fee</b> is charged only when a sale happens. It is a percentage of what the buyer pays you for the item and the shipping you charge, so offering free shipping does not remove it from your own shipping cost: you simply build the shipping into the item price, and the fee applies to that larger figure.</p>
+    <p><b>Payment processing</b> is charged on each order, also on item price plus shipping, as a percentage plus a fixed amount that depends on the country of your shop. In the US that is 3% + US$0.25. Some countries add a regulatory operating fee, and where it applies Etsy may add VAT on top of its own fees; pick your country above and the calculator fills those fields for you.</p>
+    <p>Two fees are optional. <b>Offsite Ads</b> applies only to orders that came through Etsy&#x27;s advertising, at 15% (12% for shops over US$10,000 a year) with a US$100 cap per order. <b>Currency conversion</b> applies only if your listing currency differs from the currency of your payout account.</p>
+    <p>To read the result, start with <b>Total Etsy fees</b>: that is everything Etsy keeps. Subtract it from what the buyer pays and you get your payout, the money that reaches your Etsy payment account. Then the calculator removes your own costs, such as materials, packaging, a print provider like Printify and the provider&#x27;s shipping, and what remains is <b>You keep per sale</b>. The percentage under it is your margin on what the buyer pays. The break-even price is the lowest item price that leaves you at zero, and the second figure is the price needed to keep US$10 on every sale.</p>
+    <p>Compare the numbers with a real order in Shop Manager → Finances → Payment account. If your statement differs by a few cents, change the matching field above: every rate is editable.</p>
+  </section>
+
   <section class="caja faq">
     <h2>FAQ</h2>
+    <details><summary>How much does Etsy take from a $100 sale?</summary><p>On a US$100 sale with free shipping, a US shop pays a US$0.20 listing fee, a US$6.50 transaction fee (6.5% × 100.00) and US$3.25 in payment processing (3% × 100.00 + 0.25). That is US$9.95 in total, so Etsy pays out US$90.05 before your product and shipping costs. Fee rates are on Etsy&#x27;s <a href="https://help.etsy.com/hc/en-us/articles/360000343608-How-Do-Etsy-Fees-Work" rel="noopener">fees help page</a>.</p></details>
+    <details><summary>How much does Etsy take from a $20 sale?</summary><p>On a US$20 sale with free shipping, a US shop pays a US$0.20 listing fee, a US$1.30 transaction fee (6.5% × 20.00) and US$0.85 in payment processing (3% × 20.00 + 0.25). That is US$2.35 in total, so you receive US$17.65 before product costs. The fixed US$0.20 and US$0.25 weigh more on small orders, which is why cheap items lose a bigger share. See Etsy&#x27;s <a href="https://help.etsy.com/hc/en-us/articles/360000343608-How-Do-Etsy-Fees-Work" rel="noopener">fees help page</a>.</p></details>
+    <details><summary>Do Etsy fees include shipping?</summary><p>Yes, in part. The 6.5% transaction fee and the payment processing percentage are both charged on the item price plus the shipping you charge the buyer. For a US$25 item with US$5 shipping, the transaction fee is 6.5% × 30.00 = US$1.95 and processing is 3% × 30.00 + 0.25 = US$1.15. The listing fee does not depend on shipping. Details are on Etsy&#x27;s <a href="https://help.etsy.com/hc/en-us/articles/360000343608-How-Do-Etsy-Fees-Work" rel="noopener">fees help page</a>.</p></details>
     <details><summary>How much does Etsy charge per sale?</summary><p>With the defaults here: a US$0.20 listing fee, a 6.5% transaction fee on the item price plus the shipping you charge, and payment processing of 3% + US$0.25 in the US. Processing varies by country, so check Shop Manager → Finances and edit the numbers to match.</p></details>
     <details><summary>Does this include the listing fee?</summary><p>Yes. The US$0.20 listing fee is one line in the breakdown, and you can change it if your own statement differs.</p></details>
     <details><summary>Does it include Printify costs?</summary><p>Yes. Enter the product cost and the shipping cost Printify shows when you create the product, and both are subtracted from what the buyer pays.</p></details>
@@ -217,7 +275,7 @@
   <section class="caja">
     <h2>Need the rest of your Etsy toolkit?</h2>
     <p>Ten more browser tools for Etsy sellers: coupon calculator, listing checker, tag gap analyzer and more. One payment, no subscription.</p>
-    <a class="boton" href="https://tooler.gumroad.com/l/etsy-seller-toolkit?utm_source=tooler-web&utm_medium=profit&utm_content=final">Get the Etsy Seller Toolkit — 12 tools, $9</a>
+    <a class="boton" href="https://tooler.gumroad.com/l/etsy-seller-toolkit?utm_source=tooler-web&utm_medium=profit&utm_content=final">Get the Etsy Seller Toolkit — 14 tools, $9</a>
   </section>
 
   <footer>Made by Tooler. Fees reflect Etsy's standard rates for a US-dollar shop: US$0.20 listing, 6.5% transaction on item plus shipping, payment processing that varies by country, and optional Offsite Ads. Etsy changes its fees from time to time; check your own statement for the exact numbers.<br><small>Also by the same maker: <a href="https://robertomellado1919.github.io/agendyyy/">AGENDYYY — WhatsApp booking bot for clinics</a></small></footer>
