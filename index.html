@@ -181,6 +181,9 @@
         <span class="ayuda">Only if your listing currency differs from your payout currency.</span>
         <label>Sale came from Offsite Ads <input type="checkbox" id="anuncios" /></label>
         <label>Offsite Ads rate (%) <input type="number" id="anunciosPct" value="15" step="1" min="0" /></label>
+        <label>Sold through my Share &amp; Save link <input type="checkbox" id="shareSave" /></label>
+        <label>Share &amp; Save refund (% of the order) <input type="number" id="shareSavePct" value="4" step="0.1" min="0" /></label>
+        <span class="ayuda"><span id="tasaShare"></span>Etsy refunds part of your fees on orders that come through your own shop link. <a href="https://help.etsy.com/hc/en-us/articles/16981332744087-How-to-Save-on-Etsy-Fees-with-the-Share-Save-Programme" rel="noopener">How Share &amp; Save works</a>.</span>
       </fieldset>
     </div>
 
@@ -347,6 +350,7 @@
       fee("Offsite Ads", ads, `Offsite Ads: ${num("anunciosPct")}% × ${base}${(venta * num("anunciosPct")) / 100 > 100 ? ", capped at " + usd(100) : ""} =`);
     }
     if (num("ivaFees") > 0) { const sub = c2(filas.reduce((t, f) => t + f[1], 0)); fee("VAT on Etsy fees", (sub * num("ivaFees")) / 100, `VAT on Etsy fees: ${num("ivaFees")}% × ${usd(sub)} =`); }
+    if ($("shareSave").checked) fee("Share & Save refund", -(venta * num("shareSavePct")) / 100, `Share & Save refund: −${num("shareSavePct")}% × ${base} =`);
     const comisiones = c2(filas.reduce((t, f) => t + f[1], 0));
     const partes = { materiales: c2(num("materiales")), embalaje: c2(num("embalaje")), proveedor: c2(num("costo")), otros: c2(num("otros")) };
     const costoTotal = c2(partes.materiales + partes.embalaje + partes.proveedor + partes.otros);
@@ -406,6 +410,8 @@
     $("equilibrio").append("Break-even item price: ", b1, ". To keep " + simb() + "10 per sale: ", b2, ".");
   }
 
+  // Etsy's refund rate: 6.5% through Jan 4, 2027 (9:00 AM New York), 4% of the order after that.
+  (function () { const hoy = Date.now() < Date.UTC(2027, 0, 4, 14, 0); const p = $("shareSavePct"); if (p) p.value = hoy ? "6.5" : "4"; const a = $("tasaShare"); if (a) a.textContent = hoy ? "Etsy's current refund is 6.5% of the order through Jan 4, 2027 (9:00 AM ET), then 4%. " : "Etsy's refund is 4% of the order. "; })();
   document.querySelectorAll("input").forEach((input) => input.addEventListener("input", actualizar));
   if (pais !== "US") aplicarPais(); else $("pais").value = "US";
   etiquetasMoneda();
